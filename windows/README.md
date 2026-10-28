@@ -1,0 +1,56 @@
+# Windows patch
+
+A DLL is embedded into the player's own `Awesomenauts.exe` (Windows build
+3280710, SHA-256 `dd3648fe99ee2853ea90729c10c1867288e4ceca2314d07d9342d54d98237b9b`).
+The result is published as a BPS patch; only the executable changes.
+
+## Build
+
+Requirements: Docker and a POSIX shell.
+
+```sh
+./build.sh --server play.example.org \
+           --authority server-ca.pem \
+           --pin 'sha256//<base64 SPKI hash of the bootstrap key>=' \
+           --original /path/to/Awesomenauts.exe \
+           --output out
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--server` | Host name or IPv4 of the server | required |
+| `--bootstrap-port` | HTTPS port of the Steam bootstrap | 8444 |
+| `--game-port` | HTTPS port of the game API | 8443 |
+| `--authority` | Public PEM of the server's certificate authority | required |
+| `--pin` | `sha256//…=` pin of the bootstrap TLS key | required |
+| `--original` | Your original executable; omit to build only the DLL | — |
+| `--output` | Output folder | `out` |
+
+Compute the pin from the bootstrap certificate:
+
+```sh
+openssl x509 -in bootstrap.crt -pubkey -noout | openssl pkey -pubin -outform der \
+  | openssl dgst -sha256 -binary | base64
+```
+
+Outputs: `awesomever_native_tls.dll`, the generated `native_game_config.h`,
+and with `--original`: the patched `Awesomenauts.exe`, `authenticated.zip`
+(BPS package with checksums and third-party notices) and `receipt.json`.
+
+## Tests
+
+```sh
+docker build --target test .
+```
+
+Runs the Linux unit tests (authentication, clock correction, sessions,
+loopback HTTPS, Ladder decoder) and compiles the Windows test executables
+into `/out/tests`; run those on a Windows PC, each prints `PASS`. Tests that
+need the owned executable are skipped unless their input is supplied.
+
+## Layout
+
+All sources are in `src/`. `native_game.c` installs the hooks; each
+`tls_*`, `native_*`, `ladder_*` and fix module guards the original bytes it
+replaces and falls back to the original behaviour on any mismatch.
+`fixtures/ladder/` holds synthetic Ladder packets (no real players).

@@ -1,0 +1,8 @@
+# Build outputs and anything a player supplies locally
+windows/out/
+*.exe
+!windows/fixtures/**
+*.dll
+*.pem
+__pycache__/
+.DS_Store
