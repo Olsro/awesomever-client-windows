@@ -84,6 +84,7 @@ RUN mkdir -p /out/tests && cd /out/tests \
          $WIN -I/src /src/test_$t.c -static-libgcc -o av-$t-tests.exe || exit 1; done \
     && $WIN -I/src /src/system_announcement.c /src/system_announcement_frame.c /src/test_system_announcement.c -static-libgcc -o av-system-announcement-tests.exe \
     && $WIN -I/src /src/test_ladder_leagues_idle.c -static-libgcc -o av-ladder-leagues-idle-tests.exe \
+    && $WIN -I/src /src/test_ladder_leagues_memory.c -static-libgcc -o av-ladder-leagues-memory-tests.exe \
     && $WIN -I/src /src/test_ladder_public_metadata.c -static-libgcc -o av-ladder-public-metadata-tests.exe
 
 FROM toolchain AS payload
