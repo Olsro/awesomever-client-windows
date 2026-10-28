@@ -3,6 +3,7 @@
 #include "ladder_selection.h"
 #include "ladder_image_guard.h"
 #include "ladder_owned_image.h"
+#include "memory_resident.h"
 #include <windows.h>
 #include <wincrypt.h>
 #include <string.h>
@@ -31,6 +32,7 @@ typedef struct { uintptr_t begin,end; int writable; } AccessRange;
 static int accessible_range(const void *pointer,size_t length,int writable,AccessRange *cache) {
     uintptr_t position=(uintptr_t)pointer,end=position+length;
     if(position<0x10000 || end<position || end>UINT32_MAX) return 0;
+    if(av_pages_resident(position,end,writable)) return 1;
     while(position<end) {
         MEMORY_BASIC_INFORMATION info; uintptr_t next; DWORD protection;
         if(cache && position>=cache->begin && position<cache->end && (!writable || cache->writable)) {

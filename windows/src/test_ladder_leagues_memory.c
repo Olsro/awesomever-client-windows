@@ -8,7 +8,7 @@ static int reference(uintptr_t start,size_t length,int write) {
     if(start<0x10000 || end<start || end>UINT32_MAX) return 0;
     while(start<end) {
         MEMORY_BASIC_INFORMATION r;uintptr_t next;
-        if(!VirtualQuery((void *)start,&r,sizeof(r)) || r.State!=MEM_COMMIT || !accessible(r.Protect,write)) return 0;
+        if(!VirtualQuery((void *)start,&r,sizeof(r)) || r.State!=MEM_COMMIT || !av_page_accessible(r.Protect,write)) return 0;
         next=(uintptr_t)r.BaseAddress+r.RegionSize;if(next<=start) return 0;
         start=next<end?next:end;
     }
@@ -17,6 +17,8 @@ static int reference(uintptr_t start,size_t length,int write) {
 static void same(uintptr_t start,size_t length) {
     for(int write=0;write<2;write++) {
         WritableRange cache={0};
+        /* Shared by the delivery and hook checks: resident implies accepted. */
+        CHECK(!av_pages_resident(start,start+length,write) || reference(start,length,write));
         CHECK(memory(start,length,write)==reference(start,length,write));
         CHECK(memory_range(start,length,write,&cache)==reference(start,length,write));
     }

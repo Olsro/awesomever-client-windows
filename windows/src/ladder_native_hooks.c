@@ -2,6 +2,7 @@
 #include "ladder_native_hooks.h"
 #include "ladder_ui.h"
 #include "ladder_leagues.h"
+#include "memory_resident.h"
 #include <windows.h>
 #include <string.h>
 #include <limits.h>
@@ -26,6 +27,7 @@ static void diagnostic_count(unsigned index) {
 static int memory(const void *p,size_t length,int write) {
     uintptr_t start=(uintptr_t)p,end=start+length;
     if(start<0x10000 || end<start || end>UINT32_MAX) return 0;
+    if(av_pages_resident(start,end,write)) return 1;
     while(start<end) {
         MEMORY_BASIC_INFORMATION info;DWORD protection;uintptr_t next;
         if(!VirtualQuery((const void *)start,&info,sizeof(info)) || info.State!=MEM_COMMIT ||

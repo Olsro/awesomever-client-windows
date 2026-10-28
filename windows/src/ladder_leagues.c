@@ -1,47 +1,22 @@
 #include "ladder_leagues.h"
+#include "memory_resident.h"
 #include <windows.h>
-#include <psapi.h>
 #include <string.h>
 #include <limits.h>
 
 #define LEAGUE_REFRESH_MS 60000u
 #define MAX_NATIVE_TICKETS 10000u
-#define RESIDENT_PAGES 16u
 typedef struct { uintptr_t begin,end; } WritableRange;
-static int accessible(DWORD protection,int write) {
-    DWORD p=protection&0xff;
-    if(protection&(PAGE_GUARD|PAGE_NOACCESS)) return 0;
-    if(p!=PAGE_READONLY && p!=PAGE_READWRITE && p!=PAGE_WRITECOPY &&
-       p!=PAGE_EXECUTE_READ && p!=PAGE_EXECUTE_READWRITE && p!=PAGE_EXECUTE_WRITECOPY) return 0;
-    return !write || p==PAGE_READWRITE || p==PAGE_WRITECOPY ||
-        p==PAGE_EXECUTE_READWRITE || p==PAGE_EXECUTE_WRITECOPY;
-}
-/* VirtualQuery also measures the whole run of pages that share attributes.
- * In the game's 30-50 MB heap regions one call takes 0.1-0.5 ms: 0.6 ms per
- * frame for the idle probe and 40 ms per ticket scan on a fast PC. The working
- * set query answers for the requested pages only. Pages it does not report
- * resident and accessible are decided by VirtualQuery, which keeps the
- * accepted memory identical; a guard page is never touched by either. */
-static int resident(uintptr_t start,uintptr_t end,int write) {
-    PSAPI_WORKING_SET_EX_INFORMATION pages[RESIDENT_PAGES];
-    uintptr_t first=start>>12,count=((end-1)>>12)-first+1;unsigned i;
-    if(count>RESIDENT_PAGES) return 0;
-    for(i=0;i<count;i++) pages[i].VirtualAddress=(void *)((first+i)<<12);
-    if(!K32QueryWorkingSetEx(GetCurrentProcess(),pages,(DWORD)(count*sizeof(pages[0])))) return 0;
-    for(i=0;i<count;i++)
-        if(!pages[i].VirtualAttributes.Valid || !accessible(pages[i].VirtualAttributes.Win32Protection,write)) return 0;
-    return 1;
-}
 static int memory_range(uintptr_t start,size_t length,int write,WritableRange *cache) {
     uintptr_t end=start+length;
     if(start<0x10000 || end<start || end>UINT32_MAX) return 0;
-    if(start<end && resident(start,end,write)) return 1;
+    if(av_pages_resident(start,end,write)) return 1;
     while(start<end) {
         MEMORY_BASIC_INFORMATION r;uintptr_t next;
         if(cache && start>=cache->begin && start<cache->end) {
             start=cache->end<end?cache->end:end;continue;
         }
-        if(!VirtualQuery((void *)start,&r,sizeof(r)) || r.State!=MEM_COMMIT || !accessible(r.Protect,write)) return 0;
+        if(!VirtualQuery((void *)start,&r,sizeof(r)) || r.State!=MEM_COMMIT || !av_page_accessible(r.Protect,write)) return 0;
         next=(uintptr_t)r.BaseAddress+r.RegionSize;if(next<=start) return 0;
         if(cache && write) {cache->begin=(uintptr_t)r.BaseAddress;cache->end=next;}
         start=next<end?next:end;
