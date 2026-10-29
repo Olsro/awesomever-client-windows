@@ -31,8 +31,9 @@ int av_tls_bind_certificate_callback(void *ssl_context,uintptr_t callback,uintpt
 int av_tls_construct_callback(void *self,const AvTlsParameters *parameters,
     AvTlsConstructor original,AvTlsSetVerify verify,uintptr_t callback,uintptr_t argument,void **result);
 /* Explicit embedded authority: no default/environment/file trust is loaded.
- * Trust installation and certificate callback must both succeed before publish. */
+ * Trust installation and certificate callback must both succeed before publish.
+ * verify_callback (0 for none) replaces the game's own certificate handler. */
 int av_tls_construct_trusted_callback(void *self,const AvTlsParameters *parameters,
-    AvTlsConstructor original,AvTlsSetVerify verify,int (*trust)(void *,void *),void *trust_argument,
+    AvTlsConstructor original,AvTlsSetVerify verify,uintptr_t verify_callback,int (*trust)(void *,void *),void *trust_argument,
     uintptr_t callback,uintptr_t argument,void **result);
 #endif

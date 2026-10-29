@@ -70,7 +70,9 @@ RUN gcc $SAN embedded_image.c test_embedded_image.c -o /out/av-embedded-image-te
     && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_request.c ladder_native_view.c ladder_selection.c ladder_coordinator.c test_ladder_coordinator.c -o /tmp/coordinator && /tmp/coordinator /fixtures/ladder \
     && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_request.c ladder_native_view.c ladder_selection.c test_ladder_selection.c -o /tmp/selection && /tmp/selection /fixtures/ladder \
     && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_session.c test_ladder_session.c -o /tmp/ladder-session && /tmp/ladder-session \
-    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined test_ladder_image_guard.c -o /tmp/image-guard && /tmp/image-guard
+    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined test_ladder_image_guard.c -o /tmp/image-guard && /tmp/image-guard \
+    && gcc $SAN -DAV_TLS_TEST_HOST tls_context.c test_tls_context.c -o /tmp/tls-context && /tmp/tls-context \
+    && gcc $SAN -DAV_TLS_TEST_HOST tls_clock.c test_tls_clock.c -o /tmp/tls-clock && /tmp/tls-clock
 # Python packaging tests. Owned-executable tests skip without AV_NATIVE_PACKAGE_INPUTS;
 # test_embed_pe needs AV_EMBED_FIXTURE and runs separately.
 RUN PYTHONDONTWRITEBYTECODE=1 /opt/package-python/bin/python -m unittest test_native_bps test_native_package 2>&1
@@ -95,7 +97,7 @@ RUN i686-w64-mingw32-gcc -std=c11 -Wall -Wextra -Werror -O2 -shared -nostartfile
     -I/opt/openssl-i686/include -I/opt/curl-i686/include -I. \
     embedded_crt.c native_identity.c native_auth_protocol.c native_auth_transport.c native_session.c \
     native_steam_tickets.c native_runtime.c store_url.c native_game.c native_runtime_tls.c \
-    tls_context.c tls_handshake.c tls_memory.c tls_trust.c tls_memory_owned.c tls_loader.c tls_image_guard.c embedded_image.c \
+    tls_context.c tls_clock.c tls_handshake.c tls_memory.c tls_trust.c tls_memory_owned.c tls_loader.c tls_image_guard.c embedded_image.c \
     ws_recovery.c cloud_match_recovery.c replay_recovery.c system_announcement.c system_announcement_frame.c achievement_cache.c behavior_dispatch.c rotation_update.c name_compare.c startup_migration.c overlay_position.c config_keys.c live_manifest.c replay_chat_target.c \
     ladder_feed.c ladder_request.c ladder_transport.c ladder_identity.c ladder_worker.c \
     ladder_native_view.c ladder_selection.c ladder_native_delivery.c ladder_owned_image.c ladder_coordinator.c \

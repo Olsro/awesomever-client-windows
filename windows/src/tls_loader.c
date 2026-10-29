@@ -4,6 +4,7 @@
 #include "tls_handshake.h"
 #include "tls_memory_owned.h"
 #include "tls_image_guard.h"
+#include "tls_clock.h"
 #include "ws_recovery.h"
 #include "cloud_match_recovery.h"
 #include "replay_recovery.h"
@@ -85,7 +86,7 @@ static void *__attribute__((fastcall)) construct(void *self,void *unused,
     void *result=NULL;int status;(void)unused;
     if(memory_mode==2) {
         status=av_tls_construct_trusted_callback(self,&p,(AvTlsConstructor)(image+CTOR_RVA),
-            (AvTlsSetVerify)(image+0x8c6870),av_tls_trust_install,&trust_binding,
+            (AvTlsSetVerify)(image+0x8c6870),(uintptr_t)av_tls_verify_time,av_tls_trust_install,&trust_binding,
             (uintptr_t)av_tls_memory_select,(uintptr_t)&memory_binding,&result);
     } else if(memory_mode) {
         status=av_tls_construct_callback(self,&p,(AvTlsConstructor)(image+CTOR_RVA),
@@ -130,7 +131,10 @@ static DWORD install(AvTlsCredentialSource source,void *source_context,const cha
         {0x8f4eb0,{0xb8,0x18,0x04,0,0},5},
         {0x9006b0,{0xff,0x74,0x24,0x10,0xff,0x74,0x24,0x10},8},
         {0x8f27a0,{0x56,0x8b,0x74,0x24,0x08,0x85,0xf6,0x75},8},
-        {0x8f69b0,{0x68},1},{0x8fb1e0,{0x56,0x8b,0x74,0x24,0x08,0x85,0xf6,0x74},8}
+        {0x8f69b0,{0x68},1},{0x8fb1e0,{0x56,0x8b,0x74,0x24,0x08,0x85,0xf6,0x74},8},
+        /* X509_STORE_CTX_get_current_cert/get_error: offsets used by tls_clock.c. */
+        {0x8ef310,{0x8b,0x44,0x24,0x04,0x8b,0x40,0x68,0xc3},8},
+        {0x8ef320,{0x8b,0x44,0x24,0x04,0x8b,0x40,0x64,0xc3},8}
     };
     for(unsigned i=0;i<sizeof(ops)/sizeof(*ops);i++)if(memcmp((void *)(image+ops[i].rva),ops[i].bytes,ops[i].length))return 23;
     handshake_api=(AvTlsHandshakeApi){

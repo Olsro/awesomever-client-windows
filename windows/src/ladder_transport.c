@@ -3,9 +3,17 @@
 #include <curl/curl.h>
 #include <stdio.h>
 #include <string.h>
+#include <openssl/ssl.h>
 #ifdef _WIN32
 #include <openssl/crypto.h>
 #endif
+static int (*volatile server_clock)(int64_t *);
+void av_ladder_transport_server_clock(int (*clock)(int64_t *seconds)){server_clock=clock;}
+static CURLcode verification_time(CURL *easy,void *ssl_context,void *argument) {
+    (void)easy;X509_VERIFY_PARAM *param=SSL_CTX_get0_param(ssl_context);
+    if(!param)return CURLE_SSL_CERTPROBLEM;
+    X509_VERIFY_PARAM_set_time(param,*(const time_t *)argument);return CURLE_OK;
+}
 
 typedef struct {
     uint8_t *packet; size_t length, header_bytes, expected;
@@ -145,6 +153,10 @@ int av_ladder_fetch(const AvLadderTransport *c,const AvLadderRequest *q,
     SET(CURLOPT_HTTP_VERSION,(long)CURL_HTTP_VERSION_1_1);SET(CURLOPT_HTTPHEADER,headers);
     SET(CURLOPT_WRITEFUNCTION,body);SET(CURLOPT_WRITEDATA,&response);SET(CURLOPT_HEADERFUNCTION,header);SET(CURLOPT_HEADERDATA,&response);
     SET(CURLOPT_MAXFILESIZE_LARGE,(curl_off_t)AV_LADDER_MAX_PACKET);
+    int (*clock)(int64_t *)=server_clock;int64_t server;time_t verify_at;
+    if(clock&&clock(&server)) {
+        verify_at=(time_t)server;SET(CURLOPT_SSL_CTX_FUNCTION,verification_time);SET(CURLOPT_SSL_CTX_DATA,&verify_at);
+    }
     code=curl_easy_perform(easy);
     if (curl_easy_getinfo(easy,CURLINFO_RESPONSE_CODE,&status)!=CURLE_OK) status=0;
     *http_status=status;

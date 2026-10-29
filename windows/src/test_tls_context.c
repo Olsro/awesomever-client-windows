@@ -4,6 +4,7 @@
 #include <string.h>
 static uint32_t context[6],ssl[120],cert_object[84],empty[6];static int calls,certificate_ok,key_ok,ctor_ok,verify_ok,callback_ok;
 static uint32_t expected_verification=1,expected_defaults=1;
+static uintptr_t expected_callback;
 static int trust_ok;
 static const void *cipher;
 #ifdef AV_TLS_TEST_HOST
@@ -22,8 +23,8 @@ static void *AV_TLS_THIS original(void *self,uint32_t usage,const void *key,cons
     ssl[0xc0/4]=verify_ok?verification:0;ssl[0xe8/4]=123;return ctor_ok?self:NULL;
 }
 static void verify(void *ctx,int mode,void *callback) {
-    assert(ctx==ssl && (uint32_t)mode==expected_verification && !callback && calls++==1);
-    if(callback_ok)ssl[0xe8/4]=0;
+    assert(ctx==ssl && (uint32_t)mode==expected_verification && (uintptr_t)callback==expected_callback && calls++==1);
+    if(callback_ok)ssl[0xe8/4]=(uint32_t)(uintptr_t)callback;
 }
 static int certificate(void *ctx,const char *path) {
     assert(ctx==ssl && !strcmp(path,"client.crt") && calls++==2);return certificate_ok;
@@ -81,12 +82,22 @@ int main(void) {
     memset(cert_object,0,sizeof(cert_object));reset();callback_ok=0;
     assert(av_tls_construct_callback(context,&p,original,verify,1234,0,&result)==AV_TLS_CONTEXT&&!result&&!cert_object[0x144/4]);
     expected_defaults=0;trust_ok=1;reset();memset(cert_object,0,sizeof(cert_object));
-    assert(av_tls_construct_trusted_callback(context,&p,original,verify,trust,(void *)cipher,1234,9876,&result)==AV_TLS_OK);
+    assert(av_tls_construct_trusted_callback(context,&p,original,verify,0,trust,(void *)cipher,1234,9876,&result)==AV_TLS_OK);
     assert(result==context&&calls==3&&cert_object[0x144/4]==1234&&cert_object[0x148/4]==9876);
     reset();memset(cert_object,0,sizeof(cert_object));trust_ok=0;
-    assert(av_tls_construct_trusted_callback(context,&p,original,verify,trust,(void *)cipher,1234,0,&result)==AV_TLS_TRUST&&!result&&!cert_object[0x144/4]);
+    assert(av_tls_construct_trusted_callback(context,&p,original,verify,0,trust,(void *)cipher,1234,0,&result)==AV_TLS_TRUST&&!result&&!cert_object[0x144/4]);
     uint32_t external[6]={0};external[4]=1;p.authority=external;reset();
-    assert(av_tls_construct_trusted_callback(context,&p,original,verify,trust,(void *)cipher,1234,0,&result)==AV_TLS_INPUT&&!calls&&!result);
-    p.authority=empty;reset();assert(av_tls_construct_trusted_callback(context,&p,original,verify,NULL,NULL,1234,0,&result)==AV_TLS_INPUT&&!calls&&!result);
-    printf("{\"passed\":true,\"distinctScenarios\":12,\"certificateCallbackBindingScenarios\":10,\"embeddedTrustScenarios\":4,\"successStressIterations\":1000,\"totalInvocations\":%d,\"certificateBeforeKey\":true,\"peerVerificationRequired\":true,\"permissiveVerificationCallbackCleared\":true,\"constructorArgumentsPreserved\":true}\n",count+14);return 0;
+    assert(av_tls_construct_trusted_callback(context,&p,original,verify,0,trust,(void *)cipher,1234,0,&result)==AV_TLS_INPUT&&!calls&&!result);
+    p.authority=empty;reset();assert(av_tls_construct_trusted_callback(context,&p,original,verify,0,NULL,NULL,1234,0,&result)==AV_TLS_INPUT&&!calls&&!result);
+    /* The server-clock verify callback replaces the game's handler exactly. */
+    expected_callback=4321;trust_ok=1;reset();memset(cert_object,0,sizeof(cert_object));
+    assert(av_tls_construct_trusted_callback(context,&p,original,verify,4321,trust,(void *)cipher,1234,9876,&result)==AV_TLS_OK);
+    assert(result==context&&ssl[0xe8/4]==4321&&cert_object[0x144/4]==1234);
+    reset();callback_ok=0;memset(cert_object,0,sizeof(cert_object));
+    assert(av_tls_construct_trusted_callback(context,&p,original,verify,4321,trust,(void *)cipher,1234,0,&result)==AV_TLS_CONTEXT&&!result&&!cert_object[0x144/4]);
+#if UINTPTR_MAX>UINT32_MAX
+    reset();assert(av_tls_construct_trusted_callback(context,&p,original,verify,(uintptr_t)UINT32_MAX+1,trust,(void *)cipher,1234,0,&result)==AV_TLS_INPUT&&!calls&&!result);
+#endif
+    expected_callback=0;
+    printf("{\"passed\":true,\"distinctScenarios\":12,\"certificateCallbackBindingScenarios\":10,\"embeddedTrustScenarios\":4,\"verifyCallbackScenarios\":3,\"successStressIterations\":1000,\"totalInvocations\":%d,\"certificateBeforeKey\":true,\"peerVerificationRequired\":true,\"permissiveVerificationCallbackCleared\":true,\"constructorArgumentsPreserved\":true}\n",count+14);return 0;
 }

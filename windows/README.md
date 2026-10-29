@@ -43,7 +43,7 @@ and with `--original`: the patched `Awesomenauts.exe`, `authenticated.zip`
 docker build --target test .
 ```
 
-Runs the Linux unit tests (authentication, clock correction, sessions,
+Runs the Linux unit tests (authentication, clock correction, game TLS dates, sessions,
 loopback HTTPS, Ladder decoder) and compiles the Windows test executables
 into `/out/tests`; run those on a Windows PC, each prints `PASS`. Tests that
 need the owned executable are skipped unless their input is supplied.

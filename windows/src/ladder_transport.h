@@ -47,6 +47,9 @@ void av_ladder_transport_stop(void);
 /* Windows static OpenSSL must release state on the actual worker thread. */
 void av_ladder_transport_thread_stop(void);
 int av_ladder_transport_config_valid(const AvLadderTransport *config);
+/* Optional server clock (Unix seconds, 0 while no PC clock error is known).
+ * When it answers, certificate dates are checked at server time. */
+void av_ladder_transport_server_clock(int (*clock)(int64_t *seconds));
 int av_ladder_request_valid(const AvLadderRequest *request);
 /* Also binds a valid packet to the player, season and selection requested.
  * A stale response for another screen/account must not complete its ticket.

@@ -37,6 +37,11 @@ static int64_t observe_server_date(int64_t server_date,int64_t received) {
     if(delta>-CLOCK_TOLERANCE_MS&&delta<CLOCK_TOLERANCE_MS)return 0;
     InterlockedExchange64(&clock_offset,measured);return delta;
 }
+int av_runtime_server_seconds(int64_t *seconds) {
+    int64_t offset=InterlockedCompareExchange64(&clock_offset,0,0);
+    if(!seconds||!offset)return 0;
+    *seconds=(av_auth_system_ms()+offset)/1000;return 1;
+}
 static int copy_string(char *out,size_t capacity,const char *in) {
     if(!in)return 0;
     size_t i;for(i=0;i<capacity&&in[i];i++){}

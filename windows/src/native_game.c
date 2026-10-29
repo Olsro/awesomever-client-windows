@@ -5,9 +5,11 @@
 #include "tls_memory.h"
 #include "tls_trust.h"
 #include "tls_image_guard.h"
+#include "tls_clock.h"
 #include "owned_steam_library.h"
 #include "native_game_config.h"
 #include "ladder_startup.h"
+#include "ladder_transport.h"
 #include "store_url.h"
 #include "steam_startup.h"
 #include "system_announcement.h"
@@ -198,6 +200,9 @@ __declspec(dllexport) DWORD WINAPI av_native_game_install(LPVOID unused) {
     if(!av_ladder_startup_configure(ladder_configuration,NULL)){CloseHandle(file);return 91;}
     AvTlsTrustedProvider binding;ZeroMemory(&binding,sizeof(binding));binding.credentials.source=credentials;
     binding.authority=AV_GAME_SERVER_AUTHORITY;binding.authority_length=sizeof(AV_GAME_SERVER_AUTHORITY)-1;
+    /* Game TLS checks certificate dates at server time once a PC clock error is known. */
+    av_tls_clock_install(av_runtime_server_seconds);
+    av_ladder_transport_server_clock(av_runtime_server_seconds);
     DWORD status=av_native_tls_install_trusted_provider(&binding);if(status){CloseHandle(file);return status;}
     if(!av_system_announcement_install(image)){CloseHandle(file);return 95;}
     if(!av_achievement_cache_install(image)){CloseHandle(file);return 96;}

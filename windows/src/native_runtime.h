@@ -43,4 +43,7 @@ int av_runtime_bound_credentials(AvNativeRuntime *runtime,uint64_t expected_plat
  * unload code/Steam or destroy the runtime until destroy returns one. */
 int av_runtime_stop(AvNativeRuntime *runtime);
 int av_runtime_destroy(AvNativeRuntime *runtime);
+/* Server time in Unix seconds, only once a PC clock error has been measured
+ * from a bootstrap Date header (0 otherwise). Callable from any thread. */
+int av_runtime_server_seconds(int64_t *seconds);
 #endif
