@@ -20,7 +20,9 @@ void av_auth_transport_thread_stop(void);
 int av_auth_exchange(const AvAuthTransport *config,enum AvAuthOperation operation,
     const unsigned char *ticket,size_t ticket_size,const char *csr,
     const char *player_key,const char *fingerprint,AvAuthReply *reply,long *http_status);
-/* Sent with every request so the server can recognize outdated patches. */
+/* Sent with every request so the server can recognize outdated patches.
+ * Windows and macOS patches number their revisions independently. */
+#define AV_AUTH_CLIENT_PLATFORM "windows"
 #define AV_AUTH_CLIENT_REVISION "2"
 /* Same exchange. TLS validity is checked at system time + clock_offset_ms.
  * server_date_ms receives the reply's single valid HTTP Date (0 otherwise),

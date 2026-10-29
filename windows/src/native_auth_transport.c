@@ -117,6 +117,7 @@ static int attempt(const AvAuthTransport *c,enum AvAuthOperation op,const unsign
     next=curl_slist_append(headers,"Accept: application/json");if(!next)goto done;headers=next;
     next=curl_slist_append(headers,"Expect:");if(!next)goto done;headers=next;
     next=curl_slist_append(headers,"X-Awesomever-Client-Revision: " AV_AUTH_CLIENT_REVISION);if(!next)goto done;headers=next;
+    next=curl_slist_append(headers,"X-Awesomever-Client-Platform: " AV_AUTH_CLIENT_PLATFORM);if(!next)goto done;headers=next;
     easy=curl_easy_init();if(!easy)goto done;
     struct curl_blob ca={(void *)c->server_authority_pem,strlen(c->server_authority_pem),CURL_BLOB_NOCOPY};
 #define SET(option,value) do {if(curl_easy_setopt(easy,option,value)!=CURLE_OK)goto done;}while(0)

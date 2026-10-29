@@ -62,6 +62,7 @@ def run(executable,session_executable=None):
                 op=paths.index(self.path) if session_mode else operation
                 assert self.path == paths[op]
                 length = int(self.headers['Content-Length']);assert 0 < length <= 16384
+                assert self.headers['X-Awesomever-Client-Platform'] == 'windows' and self.headers['X-Awesomever-Client-Revision'] == '2'
                 request = json.loads(self.rfile.read(length))
                 assert set(request) == [{'ticket','csr'},{'ticket','playerKey','fingerprint'},
                     {'csr','playerKey','fingerprint'},{'ticket','csr','playerKey'},{'playerKey','fingerprint'}][op]
