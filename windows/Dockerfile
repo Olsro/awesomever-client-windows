@@ -47,7 +47,7 @@ RUN mkdir -p /out && cp /build/openssl-3.5.9/LICENSE.txt /out/OpenSSL-LICENSE.tx
 FROM toolchain AS test
 WORKDIR /src
 COPY src/ ./
-COPY fixtures/ /fixtures/
+COPY test_fixtures/ /test-fixtures/
 ARG SAN="-std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined"
 ARG WIN="i686-w64-mingw32-gcc -std=c11 -Wall -Wextra -Werror -O2"
 ARG STATIC="/opt/curl-i686/lib/libcurl.a /opt/openssl-i686/lib/libssl.a /opt/openssl-i686/lib/libcrypto.a -lws2_32 -lcrypt32 -lbcrypt -ladvapi32 -lsecur32 -liphlpapi -static-libgcc -Wl,--nxcompat,--dynamicbase"
@@ -65,10 +65,10 @@ RUN gcc $SAN embedded_image.c test_embedded_image.c -o /out/av-embedded-image-te
     && gcc $SAN store_url.c test_store_url.c -o /tmp/store && /tmp/store \
     && gcc $SAN test_steam_startup.c -o /tmp/startup && /tmp/startup \
     && gcc $SAN system_announcement_frame.c test_system_announcement_frame.c -o /tmp/announcement && /tmp/announcement \
-    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c test_ladder_feed.c -o /tmp/feed && /tmp/feed /fixtures/ladder \
-    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_native_view.c test_ladder_native_view.c -o /tmp/view && /tmp/view /fixtures/ladder \
-    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_request.c ladder_native_view.c ladder_selection.c ladder_coordinator.c test_ladder_coordinator.c -o /tmp/coordinator && /tmp/coordinator /fixtures/ladder \
-    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_request.c ladder_native_view.c ladder_selection.c test_ladder_selection.c -o /tmp/selection && /tmp/selection /fixtures/ladder \
+    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c test_ladder_feed.c -o /tmp/feed && /tmp/feed /test-fixtures/ladder \
+    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_native_view.c test_ladder_native_view.c -o /tmp/view && /tmp/view /test-fixtures/ladder \
+    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_request.c ladder_native_view.c ladder_selection.c ladder_coordinator.c test_ladder_coordinator.c -o /tmp/coordinator && /tmp/coordinator /test-fixtures/ladder \
+    && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_feed.c ladder_request.c ladder_native_view.c ladder_selection.c test_ladder_selection.c -o /tmp/selection && /tmp/selection /test-fixtures/ladder \
     && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined ladder_session.c test_ladder_session.c -o /tmp/ladder-session && /tmp/ladder-session \
     && gcc -std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined test_ladder_image_guard.c -o /tmp/image-guard && /tmp/image-guard \
     && gcc $SAN -DAV_TLS_TEST_HOST tls_context.c test_tls_context.c -o /tmp/tls-context && /tmp/tls-context \

@@ -1,7 +1,7 @@
 # Build outputs and anything a player supplies locally
 windows/out/
 *.exe
-!windows/fixtures/**
+!windows/test_fixtures/**
 *.dll
 *.pem
 __pycache__/
