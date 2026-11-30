@@ -67,6 +67,11 @@ and fixes timestamps, so two builds from the same commit and configuration
 produce the same SHA-256. Compare your build with a published patch to check
 that it contains exactly this code.
 
+## LLM usage
+LLM models are used in AwesomEver for code gen, documentation, & writing tests.
+
+AwesomEver is a solo-dev project and could not exist without LLM assistance considering the scale of the project.
+
 ## License
 
 GPL-3.0-or-later; see [LICENSE](LICENSE).
