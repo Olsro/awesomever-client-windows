@@ -33,6 +33,11 @@ openssl x509 -in bootstrap.crt -pubkey -noout | openssl pkey -pubin -outform der
   | openssl dgst -sha256 -binary | base64
 ```
 
+The production awesomever.fr values (server, authority, pin) are published in
+[awesomever-server-public-certs](https://github.com/Olsro/awesomever-server-public-certs).
+Players who only want to install a published patch do not need this build: see
+[docs/apply-bps.md](../docs/apply-bps.md).
+
 Outputs: `awesomever_native_tls.dll`, the generated `native_game_config.h`,
 and with `--original`: the patched `Awesomenauts.exe`, `authenticated.zip`
 (BPS package with checksums and third-party notices) and `receipt.json`.
