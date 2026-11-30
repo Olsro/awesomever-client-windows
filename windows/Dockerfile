@@ -93,10 +93,10 @@ FROM toolchain AS payload
 WORKDIR /src
 COPY src/ ./
 COPY --from=game-config /native_game_config.h ./native_game_config.h
-RUN i686-w64-mingw32-gcc -std=c11 -Wall -Wextra -Werror -O2 -shared -nostartfiles -DCURL_STATICLIB -DAV_LADDER_STATIC \
+RUN i686-w64-mingw32-gcc -std=c11 -Wall -Wextra -Werror -O2 -shared -nostartfiles -DCURL_STATICLIB -DAV_LADDER_STATIC -DAV_MEMORY_LAUNCH \
     -I/opt/openssl-i686/include -I/opt/curl-i686/include -I. \
     embedded_crt.c native_identity.c native_auth_protocol.c native_auth_transport.c native_session.c \
-    native_steam_tickets.c native_runtime.c store_url.c native_game.c native_runtime_tls.c \
+    native_steam_tickets.c native_runtime.c store_url.c native_game.c native_runtime_tls.c code_lifetime.c \
     tls_context.c tls_clock.c tls_handshake.c tls_memory.c tls_trust.c tls_memory_owned.c tls_loader.c tls_image_guard.c embedded_image.c \
     ws_recovery.c cloud_match_recovery.c replay_recovery.c system_announcement.c system_announcement_frame.c achievement_cache.c behavior_dispatch.c rotation_update.c name_compare.c startup_migration.c overlay_position.c config_keys.c live_manifest.c replay_chat_target.c \
     ladder_feed.c ladder_request.c ladder_transport.c ladder_identity.c ladder_worker.c \

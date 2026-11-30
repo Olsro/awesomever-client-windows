@@ -3,6 +3,7 @@
 #include "ladder_ui.h"
 #include "ladder_leagues.h"
 #include "memory_resident.h"
+#include "code_lifetime.h"
 #include <windows.h>
 #include <string.h>
 #include <limits.h>
@@ -197,8 +198,7 @@ int av_ladder_hooks_install(AvLadderBridge *b) {
     /* The loader must call this outside DllMain. Pin this small adapter module
      * for process lifetime so native vtable pointers cannot target unloaded code. */
     INSTALL_STAGE(7);
-    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,
-       (LPCWSTR)(uintptr_t)av_ladder_hooks_install,&pinned) ||
+    if(!av_memory_code_pin((uintptr_t)av_ladder_hooks_install,&pinned) ||
        !av_ladder_bridge_expect_table(b,hook.table)) return 0;
     hook.owner=b;hook.ranking=ranking;hook.thread=GetCurrentThreadId();
     hook.static_isolation=static_isolation;

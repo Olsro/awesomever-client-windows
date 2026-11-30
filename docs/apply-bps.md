@@ -5,6 +5,12 @@ The easiest way to play on awesomever.fr is the installer on
 launches it for you. This page is for players who prefer to patch their own
 copy of the game manually with the published BPS patch.
 
+This page applies to the **direct-game** package (schema 5): its BPS is
+applied to the game executable on disk. The package currently published by
+awesomever.fr is the **memory-launch** package (schema 6): its BPS is
+reconstructed and verified only in memory by the launcher, and its
+`INSTALL.txt` must be followed instead — do not apply that BPS to a file.
+
 ## What you need
 
 - A Steam account that owns Awesomenauts, with Steam open and signed in.

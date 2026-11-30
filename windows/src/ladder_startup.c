@@ -1,6 +1,7 @@
 #include "ladder_startup.h"
 #include "ladder_session.h"
 #include "ladder_native_hooks.h"
+#include "code_lifetime.h"
 /* schema, last startup stage, last status, attempts; no secrets/pointers. */
 __declspec(dllexport) volatile uint32_t av_ladder_startup_diagnostic[4]={1,0,0,0};
 #define START_STAGE(value) (av_ladder_startup_diagnostic[1]=(value))
@@ -122,8 +123,7 @@ int av_ladder_startup_begin(HWND window,HWND reply) {
     /* Pin before starting any worker or asynchronous cleanup. A laboratory
      * external hook can then be removed; the integrated game owns its hook. */
     START_STAGE(2);
-    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,
-        (LPCWSTR)(uintptr_t)av_ladder_startup_begin,&pinned)) {
+    if(!av_memory_code_pin((uintptr_t)av_ladder_startup_begin,&pinned)) {
         SecureZeroMemory(&config,sizeof(config));notice(AV_START_CLIENT);return AV_START_CLIENT;
     }
     START_STAGE(3);

@@ -24,6 +24,7 @@ Requirements: Docker and a POSIX shell.
 | `--authority` | Public PEM of the server's certificate authority | required |
 | `--pin` | `sha256//…=` pin of the bootstrap TLS key | required |
 | `--original` | Your original executable; omit to build only the DLL | — |
+| `--memory-launch` | Build the schema-6 memory-launch package (see below) | off |
 | `--output` | Output folder | `out` |
 
 Compute the pin from the bootstrap certificate:
@@ -41,6 +42,18 @@ Players who only want to install a published patch do not need this build: see
 Outputs: `awesomever_native_tls.dll`, the generated `native_game_config.h`,
 and with `--original`: the patched `Awesomenauts.exe`, `authenticated.zip`
 (BPS package with checksums and third-party notices) and `receipt.json`.
+
+## Package profiles
+
+Without `--memory-launch` the package is schema 5 (`windows-3280710-native-game-v1`):
+the player applies the BPS to their `Awesomenauts.exe` and launches the patched
+file directly ([how](../docs/apply-bps.md)).
+
+With `--memory-launch` the package is schema 6 (`windows-3280710-native-memory-v1`):
+the BPS result is reconstructed and verified only in memory by a launcher, and
+the executable on disk stays the original. This is the profile currently
+published by awesomever.fr. Building with the same values as the server
+reproduces its published package bit for bit.
 
 ## Tests
 

@@ -22,6 +22,7 @@
 #include "overlay_position.h"
 #include "config_keys.h"
 #include "live_manifest.h"
+#include "code_lifetime.h"
 #include <stdint.h>
 extern DWORD WINAPI av_native_tls_install_trusted_provider(LPVOID);
 /* Public bounded diagnostics only: schema, install, init, callback, accepted
@@ -174,11 +175,14 @@ static void __cdecl shutdown_steam(void) {
     steam_shutdown();
 }
 __declspec(dllexport) DWORD WINAPI av_native_game_install(LPVOID unused) {
-    (void)unused;HMODULE game=GetModuleHandleW(NULL),pinned;HANDLE file;
+    HMODULE game=GetModuleHandleW(NULL),pinned;HANDLE file;
     WCHAR path[MAX_PATH];DWORD length,protection,restored;uintptr_t image=(uintptr_t)game;
     if(InterlockedCompareExchange(&installed,1,0))return 80;
     length=GetModuleFileNameW(game,path,MAX_PATH);if(!length||length>=MAX_PATH)return 81;
-    file=av_tls_verified_game(path,NULL);if(file==INVALID_HANDLE_VALUE)return 82;CloseHandle(file);
+    file=av_tls_verified_game(path,unused?"dd3648fe99ee2853ea90729c10c1867288e4ceca2314d07d9342d54d98237b9b":NULL);
+    if(file==INVALID_HANDLE_VALUE)return 82;
+    CloseHandle(file);
+    if(!av_memory_code_register(unused))return 105;
     WCHAR *slash=wcsrchr(path,L'\\');if(!slash)return 83;*slash=0;wcscpy(directory,path);
     WCHAR sdk[MAX_PATH];if(!owned_steam_library_path(directory,sdk))return 84;
     file=owned_steam_library_lock(sdk);if(file==INVALID_HANDLE_VALUE)return 85;
@@ -187,8 +191,7 @@ __declspec(dllexport) DWORD WINAPI av_native_game_install(LPVOID unused) {
     uintptr_t *slots=(uintptr_t *)(image+0xaa15a4);
     if(!init||!pump||!stop||slots[0]!=(uintptr_t)pump||slots[1]!=(uintptr_t)init||slots[2]!=(uintptr_t)stop){CloseHandle(file);return 87;}
     memcpy(&steam_init,&init,sizeof(init));memcpy(&steam_callbacks,&pump,sizeof(pump));memcpy(&steam_shutdown,&stop,sizeof(stop));
-    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,
-        (LPCWSTR)(uintptr_t)av_native_game_install,&pinned)){CloseHandle(file);return 88;}
+    if(!av_memory_code_pin((uintptr_t)av_native_game_install,&pinned)){CloseHandle(file);return 88;}
     native_module=pinned;
     /* Pinned owned executable only. Preserve all shell operations except the
      * exact dead storefront redirect; no credentials or arbitrary fragments. */

@@ -11,7 +11,7 @@ import re
 import unittest
 import zipfile
 
-from assemble_native_package import LICENSES, PROFILE, assemble, configuration
+from assemble_native_package import LICENSES, PROFILE, MEMORY_PROFILE, assemble, configuration
 from build_native_patch import create, digest
 from embed_pe import FOOTER
 from native_bps import apply
@@ -60,6 +60,16 @@ class NativePackageTests(unittest.TestCase):
         FOOTER.pack_into(bad, len(bad)-FOOTER.size, *fields)
         with self.assertRaises(ValueError):
             create(self.original, bad, digest(bad))
+
+    def test_memory_package_uses_the_same_pinned_image_without_executable_files(self):
+        package, manifest = assemble(self.original, self.target, self.target_sha, self.header, self.licenses, memory_launch=True)
+        self.assertEqual(manifest['schemaVersion'], 6)
+        self.assertEqual(manifest['profile'], MEMORY_PROFILE)
+        self.assertEqual(manifest['launch'], dict(path='Awesomenauts.exe', workingDirectory='game', mode='memory-v1'))
+        with zipfile.ZipFile(io.BytesIO(package)) as archive:
+            self.assertFalse(any(name.lower().endswith(('.exe', '.dll', '.ps1')) for name in archive.namelist()))
+            self.assertEqual(apply(self.original, archive.read('Awesomenauts.exe.bps')), self.target)
+            self.assertIn(b'only in memory', archive.read('INSTALL.txt'))
 
     def test_configuration_mismatch_refused(self):
         _, receipt = create(self.original, self.target, self.target_sha)

@@ -19,6 +19,7 @@ from build_native_patch import bounded, create, digest
 from client_package import bootstrap_endpoint, ladder_endpoint
 
 PROFILE = 'windows-3280710-native-game-v1'
+MEMORY_PROFILE = 'windows-3280710-native-memory-v1'
 LICENSES = ('OpenSSL-LICENSE.txt', 'curl-LICENSE.txt', 'MinGW-w64-NOTICES.txt', 'GCC-RUNTIME-NOTICES.txt', 'GPL-3.txt')
 CONFIGURATION = {'AV_GAME_BOOTSTRAP_ORIGIN', 'AV_GAME_LADDER_ORIGIN', 'AV_GAME_SERVER_AUTHORITY', 'AV_GAME_SERVER_PIN'}
 
@@ -95,12 +96,24 @@ or runtime file from this package needs to be installed next to the game.
 '''.format(**receipt)).encode('utf-8')
 
 
-def assemble(original, target, target_sha256, header, licenses):
+def assemble(original, target, target_sha256, header, licenses, memory_launch=False):
     patch, receipt = create(original, target, target_sha256)
     auth, trust = configuration(header, target, receipt['endpoints'])
     if set(licenses) != set(LICENSES) or any(not 0 < len(value) <= 1024*1024 for value in licenses.values()):
         raise ValueError('Complete bounded third-party notices are required')
-    files = {'Awesomenauts.exe.bps': patch, 'INSTALL.txt': instructions(receipt)}
+    help_text = instructions(receipt) if not memory_launch else (
+        'AWESOMEVER - WINDOWS MEMORY LAUNCH\n\n'
+        'Use Install-Awesomever.cmd, then Play Awesomever.lnk from the matching schema-6 updater.\n'
+        'Keep Steam open and signed in to an account that owns Awesomenauts.\n'
+        'Awesomenauts.exe on disk stays the original build 3280710. The BPS result is\n'
+        'verified and loaded only in memory before that game process starts.\n'
+        'Do not apply this BPS to a file or start Awesomenauts.exe directly: that\n'
+        'would skip the memory launcher. No DLL is extracted or installed.\n'
+        'The launcher exits after initialization; no companion process stays running.\n'
+        'Windows security policy is not changed. App-control policies can still\n'
+        'reject the original game, its dependencies or the PowerShell launcher.\n'
+    ).encode('utf-8')
+    files = {'Awesomenauts.exe.bps': patch, 'INSTALL.txt': help_text}
     files.update({'licenses/' + name: value for name, value in licenses.items()})
     patch_info = {key: receipt[key] for key in ('sourceSha256', 'targetSha256', 'sourceCrc32', 'targetCrc32', 'sourceSize', 'targetSize')}
     patch_info.update(path='Awesomenauts.exe.bps', target='Awesomenauts.exe', format='BPS')
@@ -110,6 +123,9 @@ def assemble(original, target, target_sha256, header, licenses):
                     endpoints={k: v for k, v in receipt['endpoints'].items() if k != 'liveContent'}, trust=trust, authentication=auth,
                     launch=dict(path='Awesomenauts.exe', workingDirectory='game'), patches=[patch_info],
                     files={name: dict(size=len(data), sha256=digest(data)) for name, data in sorted(files.items())})
+    if memory_launch:
+        manifest.update(schemaVersion=6, profile=MEMORY_PROFILE)
+        manifest['launch']['mode'] = 'memory-v1'
     files['manifest.json'] = (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode('utf-8')
     files['SHA256SUMS'] = ''.join(digest(data) + '  ' + name + '\n' for name, data in sorted(files.items())).encode('ascii')
     if len(patch) > 32*1024*1024 or sum(map(len, files.values())) > 64*1024*1024:
@@ -130,14 +146,15 @@ def main():
     for name in ('original', 'target', 'configuration', 'licenses', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--target-sha256', required=True)
+    parser.add_argument('--memory-launch', action='store_true')
     args = parser.parse_args()
     if args.output.exists():
         parser.error('Output must be a new file; inputs are never modified')
     package, manifest = assemble(bounded(args.original), bounded(args.target), args.target_sha256,
-                                 bounded(args.configuration), {name: bounded(args.licenses / name) for name in LICENSES})
+                                 bounded(args.configuration), {name: bounded(args.licenses / name) for name in LICENSES}, args.memory_launch)
     with args.output.open('xb') as stream:
         stream.write(package)
-    print(json.dumps(dict(profile=PROFILE, sha256=digest(package), size=len(package),
+    print(json.dumps(dict(profile=manifest['profile'], sha256=digest(package), size=len(package),
                          targetSha256=manifest['patches'][0]['targetSha256'], published=False)))
 
 

@@ -2,7 +2,7 @@
 # Build the AwesomEver Windows patch for one server, entirely inside Docker.
 #
 #   ./build.sh --server play.example.org --authority server-ca.pem \
-#              --pin 'sha256//...=' [--original Awesomenauts.exe] [--output out]
+#              --pin 'sha256//...=' [--original Awesomenauts.exe] [--memory-launch] [--output out]
 #
 # Only public values are embedded: HTTPS origins, the server's certificate
 # authority and the SPKI pin of its bootstrap key. Without --original, only the
@@ -10,7 +10,7 @@
 # build 3280710), the patched executable and its BPS package are produced too.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-server='' bootstrap_port=8444 game_port=8443 authority='' pin='' original='' output="$here/out"
+server='' bootstrap_port=8444 game_port=8443 authority='' pin='' original='' output="$here/out" memory=''
 usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -21,6 +21,7 @@ while [ $# -gt 0 ]; do
     --pin) pin=$2; shift 2;;
     --original) original=$2; shift 2;;
     --output) output=$2; shift 2;;
+    --memory-launch) memory=--memory-launch; shift;;
     -h|--help) usage;;
     *) echo "Unknown option: $1" >&2; usage;;
   esac
@@ -57,6 +58,6 @@ if [ -n "$original" ]; then
     --mount "type=bind,source=$work/config,target=/configuration,readonly" \
     --mount "type=bind,source=$output,target=/package" \
     awesomever-client-windows /inputs/Awesomenauts.exe /out/awesomever_native_tls.dll \
-    /configuration/native_game_config.h "$server" "$game_port" /package
+    /configuration/native_game_config.h "$server" "$game_port" /package ${memory:+"$memory"}
 fi
 echo "Built into $output"
