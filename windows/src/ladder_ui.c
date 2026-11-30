@@ -1,3 +1,7 @@
+/* AwesomEver module: patches the game's ranking UI in memory so it displays the private Ladder.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "ladder_ui.h"
 #include <windows.h>
 #include <string.h>

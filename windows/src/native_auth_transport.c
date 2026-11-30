@@ -1,3 +1,5 @@
+/* AwesomEver module: sends those requests over HTTPS, accepting only the server named in the build configuration and its published certificate authority.
+ */
 #if !defined(_WIN32)&&!defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif

@@ -1,3 +1,5 @@
+/* AwesomEver module: reads the sender name out of a server announcement frame, purely from the message bytes.
+ */
 #include "system_announcement.h"
 #include <string.h>
 static unsigned short word(const unsigned char *p) {return (unsigned short)(p[0]|((unsigned short)p[1]<<8));}

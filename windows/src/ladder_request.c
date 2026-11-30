@@ -1,3 +1,5 @@
+/* AwesomEver module: validates a ranking request before it leaves the game.
+ */
 #include "ladder_transport.h"
 #include <limits.h>
 

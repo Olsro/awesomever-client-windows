@@ -1,3 +1,5 @@
+/* AwesomEver module: a tiny background queue that fetches rankings off the game's frame thread, one job at a time.
+ */
 #define AV_LADDER_BUILD_DLL
 #include "ladder_worker.h"
 #include <windows.h>

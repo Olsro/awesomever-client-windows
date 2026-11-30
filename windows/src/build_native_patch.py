@@ -5,6 +5,15 @@ source-copy instructions. This is a build step, not a publication/signing root:
 the complete target SHA-256 must come from the operator's accepted build. The
 embedded image guard and real-game acceptance run before this step; the V2 seal
 alone cannot establish authenticity. The JSON receipt is not an updater feed.
+
+Plain English: a BPS file stores only the differences between the player's
+original game file and the patched one, so it contains no game content and
+can only be applied to that exact original file (the patcher checks the
+source checksum). The JSON receipt written next to the patch lists, in plain
+fields, the SHA-256 and CRC32 of the original file, the patched file and the
+patch itself, which single file it modifies (Awesomenauts.exe, no other) and
+which server addresses were found inside the patched image. Anyone can check
+a published patch against this receipt field by field.
 """
 import argparse
 import hashlib

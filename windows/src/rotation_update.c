@@ -1,3 +1,7 @@
+/* AwesomEver module: stops the game from rebuilding the entire metagame when the server sends a rotation that did not actually change.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710: repeated type-16 snapshots currently rebuild the entire
  * metagame and all character lists. Compare the parsed rotation with the live
  * profile at its application site. No retained cache: reconnects, full profile

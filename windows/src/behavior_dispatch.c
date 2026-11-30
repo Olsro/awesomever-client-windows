@@ -1,3 +1,7 @@
+/* AwesomEver module: speeds up the creation of game objects by skipping 109 name comparisons for each one; unknown names keep the complete original path.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710: avoid walking the behavior factory's 109 case-insensitive
  * name comparisons for every newly constructed node. Only dispatch changes:
  * the selected original comparison, allocation and constructor still run.

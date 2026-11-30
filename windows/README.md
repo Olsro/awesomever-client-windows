@@ -71,5 +71,8 @@ need the owned executable are skipped unless their input is supplied.
 
 All sources are in `src/`. `native_game.c` installs the hooks; each
 `tls_*`, `native_*`, `ladder_*` and fix module guards the original bytes it
-replaces and falls back to the original behaviour on any mismatch.
+replaces and falls back to the original behaviour on any mismatch. Every
+shipped module starts with a short plain-English comment saying what it does
+for the player, and [../docs/glossary.md](../docs/glossary.md) defines the
+project's terms.
 `test_fixtures/ladder/` holds synthetic Ladder packets (no real players).

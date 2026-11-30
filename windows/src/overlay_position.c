@@ -1,3 +1,7 @@
+/* AwesomEver module: forwards the Steam overlay position only when it actually changed, instead of every frame.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Experimental: live performance acceptance pending with startup migration guard. */
 /* Owned 3280710: only the frame-loop SteamUtils notification-position setter.
  * Forward changes immediately, suppress identical settings until SDK/connection

@@ -1,3 +1,7 @@
+/* AwesomEver module: fixes one launcher setting ('advancedEffects') that the game compares with the wrong letter case.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* The owned launcher-config reader lowercases keys, but compares this one
  * against "advancedEffects" using memcmp. Redirect only that comparison to
  * its lowercase spelling; keep the shared UI/serialization name unchanged. */

@@ -1,3 +1,7 @@
+/* AwesomEver module: checks that ranking data is only written into the verified original game image.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "ladder_owned_image.h"
 #include "tls_image_guard.h"
 #include <windows.h>

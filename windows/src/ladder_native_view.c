@@ -1,3 +1,5 @@
+/* AwesomEver module: converts a decoded ranking page into the exact records the game's ranking UI reads.
+ */
 #include "ladder_native_view.h"
 #include <string.h>
 

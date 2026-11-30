@@ -1,3 +1,5 @@
+/* AwesomEver module: builds and checks the sign-in requests (bootstrap, renewal, rotation, recovery, status) and wipes secrets from memory as soon as they are used.
+ */
 #include "native_auth_protocol.h"
 #include <string.h>
 #include <openssl/crypto.h>

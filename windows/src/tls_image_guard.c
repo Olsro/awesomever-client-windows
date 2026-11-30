@@ -1,3 +1,7 @@
+/* AwesomEver module: replaces the original Ronimo cloud addresses inside the game with the community server's, and only when the original bytes match exactly.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "tls_image_guard.h"
 #include <string.h>
 #include <stdlib.h>

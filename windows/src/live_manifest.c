@@ -1,3 +1,7 @@
+/* AwesomEver module: holds the first live-content manifest until sign-in has completed, instead of dropping it before the connection is ready.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710 cloud pump: keep the first Manifest.dat in its native queue
  * until asynchronous authentication is ready. No pointer retention, worker,
  * timer, Steam IPC or blocking callback. Native cancellation owns its lifetime.

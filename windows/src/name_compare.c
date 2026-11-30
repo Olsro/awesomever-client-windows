@@ -1,3 +1,7 @@
+/* AwesomEver module: a faster comparison used to order names, preserving the exact original ordering rules.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710 name ordering. Compare allocated 16-byte blocks with SSE2,
  * preserving ASCII case folding, signed-byte ordering, embedded NUL termination
  * and the original space/underscore precedence. No name/object state is cached. */

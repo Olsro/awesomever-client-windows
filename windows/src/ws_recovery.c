@@ -1,3 +1,7 @@
+/* AwesomEver module: the game abandons a lost connection after 30 seconds; this stretches it to 5 minutes so a short internet drop does not end your match.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* The owned 3280710 client's disconnected-WebSocket timeout, confirmed in r15.
  * Retarget this one movss operand, never the shared 30-second constant. */
 #include "ws_recovery.h"

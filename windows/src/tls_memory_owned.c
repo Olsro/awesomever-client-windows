@@ -1,3 +1,7 @@
+/* AwesomEver module: provides the game's HTTPS layer with the certificate and key at handshake time, straight from the login state, without touching disk.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "tls_memory_owned.h"
 #include "tls_image_guard.h"
 #include <stdint.h>

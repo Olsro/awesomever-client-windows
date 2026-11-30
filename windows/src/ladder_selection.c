@@ -1,3 +1,5 @@
+/* AwesomEver module: keeps your league selections as bounded, checked lists.
+ */
 #include "ladder_selection.h"
 #include <limits.h>
 #include <string.h>

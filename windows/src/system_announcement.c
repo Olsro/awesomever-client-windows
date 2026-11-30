@@ -1,3 +1,7 @@
+/* AwesomEver module: lets the server display announcements in the game's own chat, using the game's own rendering.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710 only, installed before original entry. Retarget two call sites:
  * operation-6 dispatch scopes the author to its synchronous callbacks, and the
  * announcement UI constructs that author using the game's own wstring allocator.

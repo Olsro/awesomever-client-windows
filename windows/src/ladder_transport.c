@@ -1,3 +1,5 @@
+/* AwesomEver module: downloads the ranking over HTTPS using the same pinned server trust as sign-in.
+ */
 #include "ladder_transport.h"
 #include "ladder_identity.h"
 #include <curl/curl.h>

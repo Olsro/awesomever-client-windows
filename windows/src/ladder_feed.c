@@ -1,3 +1,5 @@
+/* AwesomEver module: decodes the ranking pages the server sends, checking the size of every field before reading it.
+ */
 #include "ladder_feed.h"
 #include <limits.h>
 #include <string.h>

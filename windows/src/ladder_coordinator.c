@@ -1,3 +1,5 @@
+/* AwesomEver module: decides when the displayed ranking is stale and when to refresh it, with bounded retries.
+ */
 #include "ladder_coordinator.h"
 #include <limits.h>
 #include <string.h>

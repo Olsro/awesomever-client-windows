@@ -1,3 +1,5 @@
+/* AwesomEver module: parses the ranking session settings and wipes them after use.
+ */
 #include "ladder_session.h"
 #include <string.h>
 static int field(const uint8_t *p,size_t n,const char *name,char *out,size_t capacity) {

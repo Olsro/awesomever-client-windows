@@ -15,7 +15,8 @@ reliability fixes. They announce the same client revision
 
 **Players:** the easiest way to play on awesomever.fr is the installer at
 <https://awesomever.fr/join>. To patch your own copy by hand instead, see
-[docs/apply-bps.md](docs/apply-bps.md).
+[docs/apply-bps.md](docs/apply-bps.md); unfamiliar terms are defined in the
+plain-English [glossary](docs/glossary.md).
 
 ## Building for your own server
 

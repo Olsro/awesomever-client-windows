@@ -1,3 +1,5 @@
+/* AwesomEver module: collects Steam session tickets from the game's own Steam client, using the game's own callback mechanism, and hands them to the sign-in requests.
+ */
 #include "native_steam_tickets.h"
 #include "owned_steam_library.h"
 #include <stddef.h>

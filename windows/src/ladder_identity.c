@@ -1,3 +1,5 @@
+/* AwesomEver module: creates and clears the small identifiers the ranking uses; they are wiped immediately after use.
+ */
 #include "ladder_identity.h"
 #include <string.h>
 void av_ladder_identity_clear(uint8_t *bytes,size_t size) {

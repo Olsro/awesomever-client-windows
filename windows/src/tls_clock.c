@@ -1,3 +1,7 @@
+/* AwesomEver module: makes certificate date checks use the server's clock instead of the computer's, so a wrong PC date cannot lock you out.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "tls_clock.h"
 #include <string.h>
 static volatile AvTlsServerClock server_clock;

@@ -1,3 +1,5 @@
+/* AwesomEver module: stores the ranking settings encrypted for the current Windows user, refusing anything tampered with.
+ */
 #include "ladder_session.h"
 #include <windows.h>
 #include <wincrypt.h>

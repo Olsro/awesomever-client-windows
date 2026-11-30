@@ -11,6 +11,25 @@ awesomever.fr is the **memory-launch** package (schema 6): its BPS is
 reconstructed and verified only in memory by the launcher, and its
 `INSTALL.txt` must be followed instead — do not apply that BPS to a file.
 
+## What this changes on your PC
+
+- With the direct-game package, exactly one file of the game changes:
+  `Awesomenauts.exe`. Every other original file and folder stays untouched.
+  With the memory-launch package, no game file changes at all.
+- The game connects to the community server named in the build and to
+  nothing else; the addresses are visible in the package's `manifest.json`.
+- Your sign-in is your Steam session. There is no AwesomEver account and no
+  password to create. The certificate the server issues is obtained fresh
+  from the server when the game starts, and the saved ranking settings are
+  stored encrypted for your own Windows user account.
+- No companion program, background process or permanent service is
+  installed, and no file is added outside the game folder.
+- To undo: direct-game, put your copy of the original `Awesomenauts.exe`
+  back; memory launch, simply delete the folder.
+
+Terms in bold or in the package files you do not know are defined in the
+[glossary](glossary.md).
+
 ## What you need
 
 - A Steam account that owns Awesomenauts, with Steam open and signed in.

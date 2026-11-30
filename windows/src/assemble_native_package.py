@@ -5,6 +5,16 @@ contains no original game, DLL, controller, launcher or private credential.
 Publish only with a schema 5 server/updater after the deployment's complete
 build has passed acceptance. Embedded string checks catch mismatched
 build configuration; they are not a replacement for the trusted target hash.
+
+Plain English about the package files: manifest.json is the machine-readable
+table of contents — schemaVersion (5 = direct game, 6 = memory launch), the
+compatibility profile, the public server addresses, the pinned certificate
+authority and bootstrap key, and the SHA-256 of every file in the package.
+SHA256SUMS lists the same fingerprints so any player can verify the whole
+download at once. INSTALL.txt is the human instruction sheet with the exact
+checksums of the original, the patched file and the patch. Zip entry
+timestamps are fixed on purpose: two builds of the same commit and the same
+configuration produce the identical archive, byte for byte.
 """
 import argparse
 import base64

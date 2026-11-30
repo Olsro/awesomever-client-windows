@@ -1,3 +1,5 @@
+/* AwesomEver module: reads the small footer the build step appends to the game file, to locate the patch's own code and data inside it; it checks sizes and never trusts the file shape.
+ */
 #include "embedded_image.h"
 #include <stdint.h>
 #include <stdlib.h>

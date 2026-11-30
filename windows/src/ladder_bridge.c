@@ -1,3 +1,5 @@
+/* AwesomEver module: coordinates the ranking worker, its thread and the installed hooks, and stops everything cleanly on shutdown.
+ */
 #define AV_LADDER_BRIDGE_DLL
 #include "ladder_bridge.h"
 #include "ladder_worker.h"

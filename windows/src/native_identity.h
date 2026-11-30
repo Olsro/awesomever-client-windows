@@ -1,5 +1,8 @@
 #ifndef AV_NATIVE_IDENTITY_H
 #define AV_NATIVE_IDENTITY_H
+/* AwesomEver module (implementation in native_identity.c): creates, stores
+ * and checks the player's personal client certificate and its key pair; it
+ * never accepts a certificate from an unexpected authority. */
 #include <stddef.h>
 #include <stdint.h>
 

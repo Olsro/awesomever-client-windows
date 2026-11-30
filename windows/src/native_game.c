@@ -1,6 +1,54 @@
 /* In-process integration for the owned 3280710 executable. Installed before
  * the entry point, outside loader lock. Steam keeps its original API result,
  * callback pump and shutdown; this adapter owns only its additional tickets. */
+/* Plain-English walkthrough: av_native_game_install is the single entry point
+ * of the patch, called once before the game's own start-up code runs.
+ *  1. Refuse to run twice.
+ *  2. Check that the file on disk is the expected original game build; in the
+ *     memory-launch profile the launcher's exact hash is enforced as well.
+ *  3. Register the memory block the launcher prepared for this code (memory
+ *     launch only; see code_lifetime.c).
+ *  4. Locate the game's own Steam library, lock it against file changes and
+ *     verify the three Steam functions the game calls are the expected ones.
+ *  5. Install each fix module in turn. Every module first verifies the
+ *     original bytes it wants to touch; any mismatch skips that module and
+ *     leaves the game's original behaviour in place.
+ *  6. Swap the game's Steam start/step/shutdown slots for wrappers that keep
+ *     the player login alive around Steam's own calls. Steam still does all
+ *     of its own work.
+ * If any step fails, the function returns a diagnostic code (table below),
+ * installs nothing further, and the game simply runs unpatched. */
+/* Diagnostic table — what each return code of av_native_game_install means.
+ * Nothing is ever partially installed: a code other than 0 means the patch
+ * stopped before changing anything it had not already verified.
+ *   0  everything installed
+ *   80 the patch is already installed
+ *   81 the game file path could not be read
+ *   82 the file on disk is not the expected original build 3280710
+ *   83 the game file path has an unexpected shape
+ *   84 the Steam library next to the game could not be found
+ *   85 the Steam library could not be locked against file changes
+ *   86 the Steam library could not be loaded
+ *   87 the game's Steam function slots differ from the expected original
+ *   88 the patch code could not be pinned for the process lifetime
+ *   89/90 the Steam function slots could not be (re)written safely
+ *   91 the ranking configuration was refused
+ *   92 the game's browser-link slot differs from the expected original
+ *   93/94 the browser-link slot could not be (re)written safely
+ *   95  server announcements module did not match the original bytes
+ *   96  achievement stutter module did not match the original bytes
+ *   97  object creation module did not match the original bytes
+ *   98  rotation module did not match the original bytes
+ *   99  name ordering module did not match the original bytes
+ *   100 overlay position module did not match the original bytes
+ *   101 party migration module did not match the original bytes
+ *   102 settings key module did not match the original bytes
+ *   103 live manifest module did not match the original bytes
+ *   104 replay chat module did not match the original bytes
+ *   105 the launcher's memory block failed validation (memory launch only)
+ * Other non-zero codes come from the HTTPS installer
+ * (av_native_tls_install_trusted_provider) with the same meaning: stop,
+ * change nothing. */
 #include "native_runtime.h"
 #include "tls_memory.h"
 #include "tls_trust.h"
@@ -25,9 +73,13 @@
 #include "code_lifetime.h"
 #include <stdint.h>
 extern DWORD WINAPI av_native_tls_install_trusted_provider(LPVOID);
-/* Public bounded diagnostics only: schema, install, init, callback, accepted
- * TLS copies, refused TLS copies, op, result, HTTP, completions, thread fault,
- * shutdown, runtime start failures. Never credentials, pointers or Steam IDs. */
+/* Public bounded diagnostics only. Never credentials, pointers or Steam IDs.
+ * Index meaning:
+ *   0 schema   1 install       2 init            3 callback
+ *   4 accepted TLS copies      5 refused TLS copies
+ *   6 operation                7 result
+ *   8 HTTP status              9 completions
+ *  10 thread fault            11 shutdowns      12 runtime start failures */
 __declspec(dllexport) volatile LONG av_native_game_status[13]={1};
 static SRWLOCK state_lock=SRWLOCK_INIT;
 static AvNativeRuntime *runtime,*retired;

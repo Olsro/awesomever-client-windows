@@ -2,6 +2,26 @@
 #include "ladder_session.h"
 #include "ladder_native_hooks.h"
 #include "code_lifetime.h"
+/* AwesomEver module: starts and stops the private Ladder (ranking) together
+ * with the game's own windows, so the ranking hooks are only live while the
+ * game's ranking screen exists. It verifies the original game bytes before
+ * changing anything; on any mismatch that change is skipped and the game
+ * keeps its original behaviour. */
+/* Diagnostic table for av_ladder_startup_diagnostic. No secrets or pointers.
+ *   [0] schema (always 1)
+ *   [1] the furthest stage reached by the last start attempt:
+ *         1 reading the saved ranking configuration
+ *         2 pinning the code for the process lifetime
+ *         3 opening the ranking client
+ *         4 checking the ranking belongs to this player
+ *   [2] the status reported to the game (see AV_START_* below)
+ *   [3] how many start attempts were made
+ * Status codes (ladder_startup.h): 0 idle, 1 waiting for the ranking feed,
+ * 2 installed; 10 no saved configuration, 11 the request did not come from
+ * the game's own visible window, 12 the ranking client could not start,
+ * 13 the saved ranking belongs to a different player, 14 timeout, 15 timer
+ * failure, 16 the player changed, 17 cleanup still running, 18 another
+ * start or stop is in progress, 19 stopped. */
 /* schema, last startup stage, last status, attempts; no secrets/pointers. */
 __declspec(dllexport) volatile uint32_t av_ladder_startup_diagnostic[4]={1,0,0,0};
 #define START_STAGE(value) (av_ladder_startup_diagnostic[1]=(value))

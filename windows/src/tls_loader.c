@@ -1,3 +1,7 @@
+/* AwesomEver module: installs all the HTTPS changes of this patch into the game before the game starts; it refuses to install twice.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Authenticated transport adapter for the owned 3280710 client. Install before its
  * entry point starts; refuse an already-created context. No DllMain work. */
 #include "tls_context.h"

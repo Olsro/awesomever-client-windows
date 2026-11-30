@@ -1,3 +1,7 @@
+/* AwesomEver module: prevents a startup crash that happens when the game migrates your party while the game is still loading.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* The loading loop pumps party updates while FrameHandler is constructing.
  * Migrating a retained party then calls FrameHandler::instance recursively.
  * Keep the original per-frame readiness predicate, but only invoke it after

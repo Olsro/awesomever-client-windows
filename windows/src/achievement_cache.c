@@ -1,3 +1,7 @@
+/* AwesomEver module: stops the game from re-asking Steam for achievements every single frame (a visible stutter), until Steam reports something actually changed.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710: the legacy cosmetic import retries missing Steam achievements
  * every frame. Cache only its three read sites, including failed reads, until
  * Steam reports new stats/achievements. Timed polling recreates a visible hitch.

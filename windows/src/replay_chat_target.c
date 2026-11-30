@@ -1,3 +1,7 @@
+/* AwesomEver module: makes localized 'All' chat messages show as 'All' in replays instead of 'Team'.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710 replay viewer: Chatlog.info stores localized chatTarget text,
  * but ReplayChatDock recognizes only English "All" and otherwise uses Team.
  * Redirect only its All comparison, preserving entries, checksum, visibility,

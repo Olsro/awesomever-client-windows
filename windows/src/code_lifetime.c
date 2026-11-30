@@ -1,3 +1,12 @@
+/* AwesomEver module: in the memory-launch profile the patch code is not a
+ * file on disk; the launcher places it in a private block of memory. This
+ * module verifies that block once (identifier, size, committed, executable
+ * but never writable) so the rest of the patch can treat it as pinned in
+ * memory for the game's lifetime. In the direct-game profile nothing is
+ * registered and the normal Windows pinning of on-disk code is used.
+ * av_memory_code_register returns 1 when the block is valid — or when the
+ * pointer is NULL, meaning direct-game, where no block is expected — and 0
+ * when the launcher's block fails validation, which stops the install. */
 #include "code_lifetime.h"
 #include <string.h>
 typedef struct {char magic[8];uint32_t size,base,length,game,flags;} MemoryContext;

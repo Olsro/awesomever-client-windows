@@ -1,3 +1,5 @@
+/* AwesomEver module: the league logic: which league and division apply to a ranking page, refreshed at most once a minute.
+ */
 #include "ladder_leagues.h"
 #include "memory_resident.h"
 #include <windows.h>

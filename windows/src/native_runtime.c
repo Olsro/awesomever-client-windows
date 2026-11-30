@@ -1,3 +1,5 @@
+/* AwesomEver module: the background worker that keeps the login alive: it renews the certificate on schedule and reacts when Steam or the server changes the connection.
+ */
 #include "native_runtime.h"
 #include <string.h>
 enum {MAIL_IDLE,MAIL_REQUEST,MAIL_ACQUIRING,MAIL_READY,MAIL_DECISION};

@@ -1,3 +1,7 @@
+/* AwesomEver module: ignores the connection-loss timeout only for the room of the match you are currently playing, so a brief network drop does not abort it.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Owned 3280710 room-listener thunk. Only the known WebSocket timeout call
  * site may be ignored, and only for the manager of the current online world.
  * No transport state, Steam lease, certificate, room or P2P timer is changed. */

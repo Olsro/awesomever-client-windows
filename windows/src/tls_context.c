@@ -1,3 +1,7 @@
+/* AwesomEver module: hooks the game's HTTPS layer so every connection presents the player certificate (mutual TLS).
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "tls_context.h"
 #include <string.h>
 static uint32_t word(const void *p,unsigned offset) {

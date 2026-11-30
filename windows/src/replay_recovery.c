@@ -1,3 +1,7 @@
+/* AwesomEver module: gives the replay uploader one more try after the connection comes back, so your replays are not lost when the network blinked during a match.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 /* Retry native replay buffers once after a Cloud reconnect. The original HTTP
  * uploader still owns bytes, requests and acknowledgements. Never acknowledge
  * a failed upload, change an identity/credential, or retry an offline request. */

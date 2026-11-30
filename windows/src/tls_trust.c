@@ -1,3 +1,7 @@
+/* AwesomEver module: installs the community server's certificate authority into the game's HTTPS layer, so game traffic trusts only that server.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "tls_trust.h"
 #include <string.h>
 static int whitespace(char c){return c==' '||c=='\t'||c=='\r'||c=='\n';}

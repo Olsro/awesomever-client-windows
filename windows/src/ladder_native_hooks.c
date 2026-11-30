@@ -1,3 +1,7 @@
+/* AwesomEver module: installs the in-game ranking display hooks after checking the game's original bytes.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #define AV_NATIVE_HOOKS_DLL
 #include "ladder_native_hooks.h"
 #include "ladder_ui.h"

@@ -1,3 +1,5 @@
+/* AwesomEver module: rewrites one dead 'visit the store' link to the real Steam store page; every other link opens unchanged.
+ */
 #include "store_url.h"
 #include <string.h>
 int av_store_url(const char *input,char *output,size_t capacity) {

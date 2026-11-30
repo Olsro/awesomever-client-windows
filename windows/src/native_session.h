@@ -1,5 +1,8 @@
 #ifndef AV_NATIVE_SESSION_H
 #define AV_NATIVE_SESSION_H
+/* AwesomEver module (implementation in native_session.c): keeps the login
+ * state (certificate, lease times, renewal deadlines) so the player
+ * certificate stays valid while you play. */
 #include "native_auth_transport.h"
 typedef struct AvNativeSession AvNativeSession;
 enum { AV_SESSION_IDLE=-1 };

@@ -1,3 +1,7 @@
+/* AwesomEver module: writes ranking data into the game's own memory slots so its UI displays the private Ladder.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #define AV_NATIVE_DELIVERY_DLL
 #include "ladder_native_delivery.h"
 #include "ladder_selection.h"

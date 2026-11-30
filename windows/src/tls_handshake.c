@@ -1,3 +1,7 @@
+/* AwesomEver module: loads the player certificate and key for the game's HTTPS connections using the game's own file readers.
+ * It verifies the original game bytes before changing anything; on any mismatch that change is skipped and the game keeps its
+ * original behaviour.
+ */
 #include "tls_handshake.h"
 #include <stddef.h>
 static void *read_file(const char *path,const AvTlsHandshakeApi *api,int certificate) {

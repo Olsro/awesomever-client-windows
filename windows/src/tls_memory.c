@@ -1,3 +1,5 @@
+/* AwesomEver module: keeps the certificate and key material in bounded, wiped memory buffers only; nothing here writes to disk.
+ */
 #include "tls_memory.h"
 #include <string.h>
 static int no_password(char *buffer,int size,int writing,void *argument) {
