@@ -6,7 +6,8 @@ The result is published as a BPS patch; only the executable changes.
 
 ## Build
 
-Requirements: Docker and a POSIX shell.
+Requirements: Docker and a POSIX shell (on Windows, Git Bash from Git for
+Windows).
 
 ```sh
 ./build.sh --server play.example.org \

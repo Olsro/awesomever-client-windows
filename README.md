@@ -29,6 +29,36 @@ awesomever.fr values are published in
 See [windows/README.md](windows/README.md) for the Docker build, which runs
 the whole test suite and can be reproduced bit for bit.
 
+## Reproducing the published patch
+
+Any player can rebuild the exact package that awesomever.fr distributes and
+compare it with their own download from <https://awesomever.fr/join>.
+
+Requirements: Docker (Desktop), a POSIX shell (Linux, the macOS terminal, or
+Git Bash on Windows) and your own `Awesomenauts.exe` — the Windows build
+3280710 that Steam installs, SHA-256
+`dd3648fe99ee2853ea90729c10c1867288e4ceca2314d07d9342d54d98237b9b`. No other
+toolchain, compiler or interpreter is needed: everything the build uses is
+pinned and checksummed inside Docker.
+
+```sh
+git clone https://github.com/Olsro/awesomever-client-windows.git
+git clone https://github.com/Olsro/awesomever-server-public-certs.git
+cd awesomever-client-windows/windows
+./build.sh --server awesomever.fr \
+           --authority ../../awesomever-server-public-certs/server-ca.pem \
+           --pin 'sha256//lRcK9n3x0UyVUrkIk3wU3vjPJ1t4BUOZToRCPOlGX7U=' \
+           --original '/path/to/your/Awesomenauts.exe' \
+           --memory-launch --output out
+```
+
+The build writes `out/authenticated.zip`. Extract the `manual.zip` downloaded
+from the server and compare: its `patch.zip` is the same file, byte for byte.
+
+```sh
+sha256sum out/authenticated.zip path/to/manual.zip.d/patch.zip
+```
+
 ## Auditing
 
 The Windows build pins and checksums its toolchain sources (OpenSSL, curl)
